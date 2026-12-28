@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NOVARA AI Test</title>
+<style>body{max-width:760px;margin:auto;padding:16px;background:#070a18;color:#e9ebff;font:16px/1.6 system-ui}div.m{white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #2b345e;border-radius:10px;padding:12px;margin:10px 0}.user{background:#141b3a}textarea{box-sizing:border-box;width:100%;background:#0d1228;color:inherit;border:1px solid #2b345e;border-radius:10px;padding:10px;font:inherit}button{background:#5b3be8;color:#fff;border:0;border-radius:8px;padding:9px 18px;font:inherit}button:disabled{opacity:.5}#st{color:#ff9aa8}</style>
+<h2>NOVARA AI <small>preview</small></h2><div id="log"></div><p id="st" role="status"></p>
+<textarea id="t" rows="3" maxlength="8000" placeholder="Type a message" dir="auto"></textarea><button id="go">Send</button> <button id="new">New chat</button>
+<script>
+const $=i=>document.getElementById(i);let msgs=[];
+function add(m){const d=document.createElement('div');d.className='m '+m.role;d.dir='auto';d.textContent=m.content;$('log').append(d);d.scrollIntoView({block:'nearest'});return d}
+async function send(){const text=$('t').value.trim();if(!text||$('go').disabled)return;
+ const m={role:'user',content:text},el=add(m);$('go').disabled=$('new').disabled=true;$('st').textContent='Thinking… this can take a little while.';
+ try{const r=await fetch('/chat',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({messages:[...msgs,m]})});const d=await r.json();
+  if(!r.ok)throw new Error(d.error);msgs.push(m,{role:'assistant',content:d.reply});add(msgs.at(-1));$('t').value='';$('st').textContent=''}
+ catch(e){el.remove();$('st').textContent=e.message==='Failed to fetch'?'Cannot reach the server. Check your connection and retry.':e.message}
+ $('go').disabled=$('new').disabled=false}
+$('go').onclick=send;$('new').onclick=()=>{msgs=[];$('log').textContent='';$('st').textContent=''};
+$('t').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+</script>
